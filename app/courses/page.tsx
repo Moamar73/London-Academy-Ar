@@ -1,19 +1,19 @@
-"use client"
+"use client";
 
-import { useState } from "react"
-import CoursesTable from "@/components/courses-table"
-import CourseFilters from "@/components/course-filters"
+import { useState, Suspense } from "react";
+import CoursesTable from "@/components/courses-table";
+import CourseFilters from "@/components/course-filters";
 
 export default function CoursesPage() {
   const [filters, setFilters] = useState({
     city: "جميع المدن",
     section: "جميع الأقسام",
     search: "",
-  })
+  });
 
   const handleFilterChange = (newFilters: { city: string; section: string; search: string }) => {
-    setFilters(newFilters)
-  }
+    setFilters(newFilters);
+  };
 
   return (
     <main className="min-h-screen bg-gradient-to-br from-slate-50 to-gray-100 relative overflow-hidden">
@@ -34,9 +34,15 @@ export default function CoursesPage() {
           </p>
         </div>
 
-        <CourseFilters onFilterChange={handleFilterChange} />
-        <CoursesTable filters={filters} />
+        {/* لفّ المكونات التي قد تستخدم useSearchParams داخل Suspense */}
+        <Suspense fallback={<div>جارٍ تحميل المرشحات…</div>}>
+          <CourseFilters onFilterChange={handleFilterChange} />
+        </Suspense>
+
+        <Suspense fallback={<div>جارٍ تحميل الجدول…</div>}>
+          <CoursesTable filters={filters} />
+        </Suspense>
       </div>
     </main>
-  )
+  );
 }
